@@ -1,4 +1,4 @@
-const CACHE_NAME = 'medtakip-v6'; // Sürümü v6 yaptık
+const CACHE_NAME = 'medtakip-v7'; // Sürümü v7 yaptık
 
 const ASSETS_TO_CACHE = [
     '/',
