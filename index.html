@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedTakip - 3. Sınıf Çalışma Asistanı</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0ea5e9">
+    <link rel="icon" href="logo.png">
+    <link rel="apple-touch-icon" href="logo.png">
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f8fafc; }
+        .tab-btn.active { border-bottom: 2px solid #0ea5e9; color: #0ea5e9; font-weight: bold; background-color: #f0f9ff; }
+        .hidden-view { display: none !important; }
+        
+        .repeat-label {
+            background-color: #ffffff !important;
+            border-color: #cbd5e1 !important;
+            color: #475569 !important;
+        }
+
+        .repeat-label:has(input:checked) {
+            background-color: #047857 !important;
+            border-color: #065f46 !important;
+            color: #ffffff !important;
+        }
+
+        input[type="checkbox"] { width: 1.25rem; height: 1.25rem; cursor: pointer; accent-color: #047857; }
+        
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="text-slate-800 pb-20">
+
+    <!-- ÜST SABİT MEDTAKİP BARI -->
+    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-50 border-b border-slate-800">
+        <div class="max-w-5xl mx-auto px-4 py-3.5 flex justify-between items-center">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="goMainHome()">
+                <img src="logo.png" alt="Logo" class="w-9 h-9 rounded-xl object-cover border border-slate-700" onerror="this.style.display='none'">
+                <div>
+                    <span class="text-xl font-black tracking-tight text-white">MED<span class="text-sky-400">TAKİP</span></span>
+                    <span class="hidden sm:inline-block text-xs text-slate-400 ml-2 font-medium border-l border-slate-700 pl-2">MÜTF 3. Sınıf Çalışma Asistanı</span>
+                </div>
+            </div>
+            <button id="back-home-btn" onclick="goMainHome()" class="hidden-view flex items-center gap-1.5 px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-sky-400 rounded-xl text-xs font-bold transition-all border border-slate-700">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                Komitelere Dön
+            </button>
+        </div>
+    </header>
+
+    <div class="max-w-5xl mx-auto p-4 md:p-6">
+
+        <!-- ========================================== -->
+        <!-- 1. GÖRÜNÜM: ANA SAYFA (3. SINIF KOMİTELERİ) -->
+        <!-- ========================================== -->
+        <div id="main-home-view" class="space-y-8">
+            
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 md:p-10 text-center relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-600"></div>
+                <span class="inline-block px-3 py-1 bg-sky-100 text-sky-700 rounded-full text-xs font-black tracking-wider uppercase mb-3">3. Sınıf • 2026-2027</span>
+                <h1 class="text-3xl md:text-5xl font-black text-slate-900 mb-3 tracking-tight">Med<span class="text-sky-500">Takip</span></h1>
+                <p class="text-slate-500 font-medium text-sm md:text-base max-w-xl mx-auto">
+                    Marmara Üniversitesi Tıp Fakültesi 3. sınıf öğrencileri için soru ağırlıklı ilerleme, aralıklı tekrar ve komite takip platformu.
+                </p>
+            </div>
+
+            <div>
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-extrabold text-slate-800">3. Sınıf Komiteleri</h3>
+                    <span class="text-xs font-bold text-slate-400">Komiteye girmek için dokunun</span>
+                </div>
+                <div id="committees-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+
+        </div>
+
+        <!-- ========================================== -->
+        <!-- 2. GÖRÜNÜM: KOMİTE ANASAYFASI VE DERSLER   -->
+        <!-- ========================================== -->
+        <div id="committee-view" class="hidden-view">
+            
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 md:p-8 mb-6 text-center relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-600"></div>
+                
+                <span id="comm-code-badge" class="inline-block px-3 py-1 bg-sky-100 text-sky-700 rounded-full text-xs font-black tracking-wider uppercase mb-2"></span>
+                <h1 id="comm-title" class="text-xl md:text-3xl font-extrabold text-slate-800 mb-4 tracking-tight"></h1>
+                
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-slate-100 text-slate-700 rounded-full text-xs sm:text-sm font-bold mb-4 border border-slate-200 shadow-sm">
+                    <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    <span>Sınav Tarihi: <strong id="comm-exam-date-label" class="text-sky-600"></strong></span>
+                </div>
+                
+                <div class="flex justify-center items-center gap-1 sm:gap-4 mb-6">
+                    <div class="flex flex-col items-center bg-slate-900 text-white rounded-2xl shadow-xl w-[70px] h-[75px] sm:w-24 sm:h-24 justify-center border border-slate-700 relative overflow-hidden">
+                        <div class="absolute top-0 w-full h-1/2 bg-white/5"></div>
+                        <span id="cd-days" class="text-2xl sm:text-4xl font-black tracking-tighter text-sky-400 z-10">00</span>
+                        <span class="text-[9px] sm:text-xs font-bold uppercase tracking-widest text-slate-400 mt-1 z-10">Gün</span>
+                    </div>
+                    <div class="flex flex-col justify-center pb-3 text-xl sm:text-3xl font-black text-slate-300">:</div>
+                    <div class="flex flex-col items-center bg-slate-900 text-white rounded-2xl shadow-xl w-[70px] h-[75px] sm:w-24 sm:h-24 justify-center border border-slate-700 relative overflow-hidden">
+                        <div class="absolute top-0 w-full h-1/2 bg-white/5"></div>
+                        <span id="cd-hours" class="text-2xl sm:text-4xl font-black tracking-tighter text-sky-400 z-10">00</span>
+                        <span class="text-[9px] sm:text-xs font-bold uppercase tracking-widest text-slate-400 mt-1 z-10">Saat</span>
+                    </div>
+                    <div class="flex flex-col justify-center pb-3 text-xl sm:text-3xl font-black text-slate-300">:</div>
+                    <div class="flex flex-col items-center bg-slate-900 text-white rounded-2xl shadow-xl w-[70px] h-[75px] sm:w-24 sm:h-24 justify-center border border-slate-700 relative overflow-hidden">
+                        <div class="absolute top-0 w-full h-1/2 bg-white/5"></div>
+                        <span id="cd-mins" class="text-2xl sm:text-4xl font-black tracking-tighter text-sky-400 z-10">00</span>
+                        <span class="text-[9px] sm:text-xs font-bold uppercase tracking-widest text-slate-400 mt-1 z-10">Dakika</span>
+                    </div>
+                    <div class="flex flex-col justify-center pb-3 text-xl sm:text-3xl font-black text-slate-300">:</div>
+                    <div class="flex flex-col items-center bg-slate-900 text-white rounded-2xl shadow-xl w-[70px] h-[75px] sm:w-24 sm:h-24 justify-center border border-slate-700 relative overflow-hidden">
+                        <div class="absolute top-0 w-full h-1/2 bg-white/5"></div>
+                        <span id="cd-secs" class="text-2xl sm:text-4xl font-black tracking-tighter text-sky-400 z-10">00</span>
+                        <span class="text-[9px] sm:text-xs font-bold uppercase tracking-widest text-slate-400 mt-1 z-10">Saniye</span>
+                    </div>
+                </div>
+                
+                <div class="mt-2">
+                    <a id="comm-drive-btn" href="https://drive.google.com/drive/folders/1j613uqOfv_JhZTIO7FNpBL9wl8zTvSaa" target="_blank" rel="noopener noreferrer" 
+                       class="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 rounded-xl text-sm font-bold transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 w-full sm:w-auto">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path></svg>
+                        <span>MÜTF 2030 Drive'ına erişmek için tıklayınız</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Sekmeler -->
+            <div class="flex border border-slate-200 mb-6 bg-white rounded-xl overflow-hidden shadow-sm">
+                <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn active flex-1 py-4 text-slate-500 hover:text-slate-800 transition-colors uppercase text-xs sm:text-sm font-bold tracking-wide">Anasayfa</button>
+                <button onclick="switchTab('lessons')" id="tab-lessons" class="tab-btn flex-1 py-4 text-slate-500 hover:text-slate-800 transition-colors uppercase text-xs sm:text-sm font-bold tracking-wide border-l border-slate-200">Dersler & Konular</button>
+                <button onclick="switchTab('calendar')" id="tab-calendar" class="tab-btn flex-1 py-4 text-slate-500 hover:text-slate-800 transition-colors uppercase text-xs sm:text-sm font-bold tracking-wide border-l border-slate-200">Aylık Takvim</button>
+            </div>
+
+            <!-- 1. SEKME: ANASAYFA -->
+            <div id="dashboard-view" class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200 text-center flex flex-col justify-center items-center relative overflow-hidden">
+                        <div class="absolute -right-6 -top-6 w-24 h-24 bg-sky-50 rounded-full opacity-50"></div>
+                        <h3 class="text-sm text-slate-400 font-bold mb-4 uppercase tracking-widest relative z-10">Toplam Çalışılan Süre</h3>
+                        <div id="stat-time" class="flex items-baseline justify-center relative z-10"></div>
+                    </div>
+                    
+                    <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200 text-center relative overflow-hidden">
+                        <div class="absolute -left-6 -bottom-6 w-32 h-32 bg-green-50 rounded-full opacity-50"></div>
+                        <h3 class="text-sm text-slate-400 font-bold mb-4 uppercase tracking-widest relative z-10">Soru Ağırlıklı İlerleme</h3>
+                        <p id="stat-progress" class="text-5xl font-black text-green-500 mt-1 tracking-tight relative z-10">%0</p>
+                        <p class="text-xs text-slate-400 mt-3 font-semibold relative z-10">Hedef: %500 (5 Tekrar)</p>
+                    </div>
+                </div>
+
+                <div class="bg-white border border-slate-200 p-6 rounded-3xl shadow-sm">
+                    <h3 class="text-slate-800 font-bold mb-4 flex items-center gap-2 text-lg border-b border-slate-100 pb-3">
+                        <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                        Aralıklı Tekrar Analizi & Uyarılar
+                    </h3>
+                    <ul id="assistant-warnings" class="space-y-2.5 text-sm text-slate-700 font-medium"></ul>
+                </div>
+            </div>
+
+            <!-- 2. SEKME: DERSLER VE KONULAR -->
+            <div id="lessons-view" class="hidden-view space-y-6">
+                <!-- Üst Kontrol Paneli -->
+                <div class="flex justify-between items-center bg-slate-100 p-3 rounded-xl border border-slate-200 mb-4 flex-wrap gap-2">
+                    <div class="flex gap-2 w-full sm:w-auto">
+                        <button onclick="toggleEditMode()" id="edit-mode-btn" class="flex-1 sm:flex-none px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-bold hover:bg-emerald-500 transition-colors shadow-sm text-center">✏️ Müfredatı Düzenle</button>
+                    </div>
+                    <div class="flex gap-2 w-full sm:w-auto">
+                        <label class="flex-1 sm:flex-none px-3 py-2 bg-white border border-slate-300 text-slate-700 rounded-lg text-sm font-bold hover:bg-slate-50 transition-colors shadow-sm cursor-pointer text-center">
+                            İçe Aktar <input type="file" class="hidden" accept=".json, application/json, */*" onchange="importData(event)">
+                        </label>
+                        <button onclick="exportData()" class="flex-1 sm:flex-none px-3 py-2 bg-slate-800 text-white rounded-lg text-sm font-bold hover:bg-slate-700 transition-colors shadow-sm text-center">Yedekle</button>
+                    </div>
+                </div>
+                
+                <div id="subjects-container" class="space-y-4"></div>
+            </div>
+
+            <!-- 3. SEKME: AYLIK TAKVİM VE PLANLAMA -->
+            <div id="calendar-view" class="hidden-view space-y-6">
+                <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 id="cal-month-year" class="text-xl font-black text-slate-800"></h3>
+                        <div class="flex gap-2">
+                            <button onclick="changeMonth(-1)" class="p-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold transition-colors">◀</button>
+                            <button onclick="changeMonth(1)" class="p-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold transition-colors">▶</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-7 gap-2 text-center font-bold text-xs text-slate-400 mb-3 uppercase tracking-wider">
+                        <div>Pzt</div><div>Sal</div><div>Çar</div><div>Per</div><div>Cum</div><div>Cmt</div><div>Paz</div>
+                    </div>
+
+                    <!-- Takvim Grid Alanı -->
+                    <div id="cal-days-grid" class="grid grid-cols-7 gap-1 sm:gap-2"></div>
+                </div>
+
+                <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
+                    <h4 id="cal-selected-date-title" class="text-base font-black text-slate-800 mb-4 border-b border-slate-100 pb-2">Bir gün seçin</h4>
+                    <div id="cal-day-details" class="space-y-3">
+                        <p class="text-xs text-slate-400 font-medium">Takvimden bir güne tıklayarak görevlerinizi planlayın veya geçmiş çalışmaları görüntüleyin.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- NOT GEÇMİŞİ MODAL -->
+    <div id="note-modal" class="hidden-view fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 animate-in fade-in zoom-in duration-200">
+            <div class="flex justify-between items-center mb-4 border-b border-slate-100 pb-3">
+                <div>
+                    <h3 class="text-lg font-black text-slate-800">Not Geçmişi</h3>
+                    <p id="modal-topic-title" class="text-xs font-semibold text-slate-400 truncate max-w-[350px]">Konu Adı</p>
+                </div>
+                <button onclick="closeNoteModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold transition-colors">✕</button>
+            </div>
+            <div id="modal-notes-list" class="space-y-3 max-h-[60vh] overflow-y-auto pr-1"></div>
+            <div class="mt-6 pt-3 border-t border-slate-100 text-right">
+                <button onclick="closeNoteModal()" class="px-5 py-2.5 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800 transition-colors">Kapat</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isEditMode = false;
+
+        function escapeJs(str) {
+            return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        }
+
+        function escapeAttr(str) {
+            return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+        }
+
+        function getSafeDateKey(y, m, d) {
+            return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        }
+
+        function getTodayKey() { 
+            const n = new Date();
+            return getSafeDateKey(n.getFullYear(), n.getMonth(), n.getDate()); 
+        }
+
+        const y3c2Subjects = [
+            { subject: "BIOCHEMISTRY", topics: [
+                { name: "Biochemical aspects of nutriton", q: 2 }, { name: "Digestion and transport of nitrogenous compounds, carbohydrates and fat", q: 3 }, { name: "Proteins in the diet and nitrogen metabolism", q: 2 }, { name: "Metabolism of aminoacids", q: 1 }, { name: "Metabolism of carbohydrates", q: 4 }, { name: "Gastric, intestinal and pancreatic function tests", q: 2 }, { name: "Metabolism of inorganic compounds", q: 1 }, { name: "Liver tests", q: 2 }, { name: "Metabolism of nucleotides", q: 1 }, { name: "Porphyrins and bile pigments", q: 2 }, { name: "Xenobiotic metabolism", q: 1 }
+            ]},
+            { subject: "PATHOLOGY", topics: [
+                { name: "Pathology of oral cavity and salivary glands", q: 1 }, { name: "Pathology of gastritis and peptic ulcer disease", q: 1 }, { name: "Pathology of esophagus", q: 1 }, { name: "Neoplastic disease of stomach", q: 1 }, { name: "Pathology of exocrine pancreas, gall bladder and extrahepatic biliary tract", q: 2 }, { name: "Morphologic patterns of liver injury; viral hepatitis and autoimmune hepatitis", q: 1 }, { name: "Metabolic diseases of the liver", q: 1 }, { name: "Malabsorption syndromes, vascular disorders and diverticular disease", q: 1 }, { name: "Pathology of cholestatic disorders", q: 2 }, { name: "Fatty liver disease: Alcholic and nonalcholic", q: 1 }, { name: "Pathology and chronic hepatitis", q: 1 }, { name: "Inflammatory bowel disease", q: 1 }, { name: "Infectious enterocolitis", q: 1 }, { name: "Tumors of the small, large intestine and appendix", q: 1 }, { name: "Mass lesions of the liver", q: 2 }, { name: "Drug and toxin induced liver diseases", q: 1 }, { name: "Other viral and infectious diseases of the liver", q: 1 }, { name: "Pediatric liver disease", q: 1 }, { name: "Inborn errors of metabolism", q: 1 }
+            ]},
+            { subject: "ANATOMY", topics: [
+                { name: "Oral cavity, intraoral structures", q: 2 }, { name: "Salivary glands", q: 1 }, { name: "Temporomandibular joint, muscles of mastication", q: 2 }, { name: "Esophagus, stomach, duodenum and pancreas", q: 2 }, { name: "Anterior abdominal wall, ingunal canal", q: 2 }, { name: "Jejenum ileum and colon", q: 2 }, { name: "Rectum and anal canal", q: 1 }, { name: "Vessels of the abdomen", q: 1 }, { name: "Liver, biliary and portal system", q: 2 }, { name: "Peritonum and omenta", q: 2 }
+            ]},
+            { subject: "PHYSIOLOGY", topics: [
+                { name: "Introduction to gastrointestinal system", q: 1 }, { name: "Oral digestion and deglutition", q: 2 }, { name: "Gastrointestinal absorption", q: 2 }, { name: "Physiology of the gastrointestinal motility", q: 1 }, { name: "Gastric digestion", q: 2 }, { name: "Metabolism and energy balance", q: 1 }, { name: "Physiological functions of vitamins", q: 1 }, { name: "Function of the large intestine", q: 2 }, { name: "Exocrine functions of pancreas", q: 1 }, { name: "The role of bile in digestion", q: 2 }, { name: "Digestion in the small and large intestine", q: 1 }
+            ]},
+            { subject: "GASTROENTEROLOGY", topics: [
+                { name: "Symptoms and signs of the gastrointestinal diseases", q: 2 }, { name: "Clinical introduction to upper gastrointestinal disorders", q: 2 }, { name: "Clinical introduction to the pancreatic diseases", q: 1 }, { name: "Clinical introduction to the biliary system and hepatic diseases", q: 2 }, { name: "Cirrhosis; complications, treatment and liver transplantation", q: 2 }, { name: "Clinical introduction to the lower gastrointestinal diseases", q: 1 }
+            ]},
+            { subject: "MICROBIOLOGY", topics: [
+                { name: "Infections due to vibrio cholerae and campylobacter species", q: 1 }, { name: "Infections due to Salmonella, Shigella and Yersinia", q: 1 }, { name: "Epidemiology and laboratory diagnosis of viral hepatitis", q: 2 }, { name: "Helminth infections and echinococcosis", q: 1 }, { name: "Gastrointestinal system infections due to Escherichia coli", q: 1 }, { name: "Viral gastroenteritis", q: 1 }, { name: "Microbiological approach to the patient with diarrhea", q: 1 }, { name: "Infections due to intestinal protozoa", q: 1 }, { name: "Food poisoning", q: 1 }
+            ]},
+            { subject: "HISTOLOGY AND EMBRYOLOGY", topics: [
+                { name: "Histology of oral cavity, lip, tooth, tongue and esophagus", q: 2 }, { name: "Histology of stomach, small and large intest", q: 2 }, { name: "Histology of the liver and portal system", q: 1 }, { name: "Histology of pancreas", q: 1 }, { name: "Development of the digestive system", q: 2 }
+            ]},
+            { subject: "PHARMACOLOGY", topics: [
+                { name: "Mushroom and insecticide poisoning", q: 1 }, { name: "Pharmacotherapy of GER and peptic ulser", q: 1 }, { name: "Pharmacotherapy in hepatic disorders and the influence of liver function on drug disposit", q: 1 }, { name: "Pharmacotherapy of gastrointestinel motility disorders", q: 2 }
+            ]},
+            { subject: "BIOPHYSICS", topics: [
+                { name: "Heat and cold", q: 1 }, { name: "Regulation of temperature in the body, temperature transducers and ther-mography", q: 1 }
+            ]},
+            { subject: "PEDIATRICS", topics: [
+                { name: "Gastroenteritis/dehydration and oral rehydration", q: 1 }, { name: "Malabsorption and maldigestion in children", q: 1 }, { name: "Nutritional assessment: Degree of malnutrition", q: 1 }
+            ]},
+            { subject: "PUBLIC HEALTH", topics: [
+                { name: "Epidemiology of food and waterborne disease", q: 1 }, { name: "Epidemiology of zoonotic disease", q: 1 }, { name: "Food additives", q: 1 }
+            ]},
+            { subject: "FAMILY MEDICINE", topics: [
+                { name: "Dyspepsia in primary care", q: 2 }
+            ]},
+            { subject: "RADIOLOGY", topics: [
+                { name: "Radiology of the gastrointestinal tract", q: 2 }
+            ]},
+            { subject: "GENERAL SURGERY", topics: [
+                { name: "Acute abdominal pain", q: 1 }
+            ]},
+            { subject: "MEDICAL GENETICS", topics: [
+                { name: "Genetics of gastrointestinal disorders", q: 1 }
+            ]},
+            { subject: "NUCLEAR MEDICINE", topics: [
+                { name: "Hepatobiliary scintigraphy", q: 1 }
+            ]},
+            { subject: "PEDIATRIC SURGERY", topics: [
+                { name: "Acute abdominal pain in children", q: 1 }
+            ]}
+        ];
+
+        const y3c3Subjects = [
+            { subject: "ANATOMY", topics: [
+                { name: "Meninges & dural sinuses of the brain", q: 2 },
+                { name: "General structure of the spinal cord", q: 2 },
+                { name: "Brain stem", q: 3 },
+                { name: "Ascending pathways", q: 2 },
+                { name: "Descending pathways", q: 1 },
+                { name: "Cerebral cortex: functional areas & general topography", q: 2 },
+                { name: "Cerebellum", q: 1 },
+                { name: "Limbic system and pineal gland", q: 1 },
+                { name: "Hypothalamus and pituitary gland", q: 1 },
+                { name: "Thalamus", q: 1 },
+                { name: "White matter of cerebrum", q: 1 },
+                { name: "Basal ganglia subthalamus", q: 2 },
+                { name: "Brain ventricles and subarachnoid spaces", q: 1 },
+                { name: "Vessels of the central nervous system", q: 2 },
+                { name: "Autonomic nervous system", q: 2 },
+                { name: "Cranial nerves I", q: 1 },
+                { name: "Cranial nerves II", q: 2 },
+                { name: "Visual pathway", q: 1 },
+                { name: "Vestibular system and auditory pathway", q: 2 }
+            ]},
+            { subject: "NEUROLOGY", topics: [
+                { name: "Signs and symptoms in neurology", q: 2 },
+                { name: "Extrapyramidal system disorders", q: 1 },
+                { name: "Demyelinating disorders", q: 1 },
+                { name: "Dementia, Alzheimer's disease and related dementias", q: 1 },
+                { name: "Cerebrovascular disease", q: 2 },
+                { name: "Epilepsy", q: 2 },
+                { name: "Sleep and sleep disorders", q: 1 },
+                { name: "Motor neuron disorders", q: 1 },
+                { name: "Peripheral nerve disorders", q: 1 },
+                { name: "Headache in the emergency room", q: 1 },
+                { name: "Neurological emergencies", q: 1 },
+                { name: "Myopathies and myasthenia gravis", q: 1 }
+            ]},
+            { subject: "PATHOLOGY", topics: [
+                { name: "Pathology of central nervous system infections", q: 2 },
+                { name: "Nervous system malformations", q: 1 },
+                { name: "Basic histopathologic neuronal reaction to injury", q: 1 },
+                { name: "Pathology of cerebrovascular disease", q: 2 },
+                { name: "Nervous system tumors", q: 2 },
+                { name: "Neurodegenerative diseases & dementia", q: 1 },
+                { name: "Pathology of demyelinating diseases and neurometabolic disease", q: 1 },
+                { name: "Introduction to pathology of muscle diseases and peripheral nerve", q: 1 }
+            ]},
+            { subject: "PHYSIOLOGY", topics: [
+                { name: "Organization of the cortex; motor cortex and corticospinal system", q: 2 },
+                { name: "Brain stem review", q: 1 },
+                { name: "Spinal reflexes", q: 2 },
+                { name: "Cerebellum", q: 2 },
+                { name: "Cerebrospinal circulation", q: 1 },
+                { name: "Cognitive and emotional functions", q: 2 },
+                { name: "The basal nuclei", q: 1 }
+            ]},
+            { subject: "PHARMACOLOGY", topics: [
+                { name: "Introduction to CNS pharmacology", q: 1 },
+                { name: "Basic principles of action of drugs affecting neurotransmission", q: 1 },
+                { name: "Local and general anesthetics", q: 2 },
+                { name: "Anesthetic premedication", q: 1 },
+                { name: "Skeletal muscle relaxants", q: 1 },
+                { name: "Pharmacotherapy of cognitive disorders", q: 1 },
+                { name: "Clinical pharmacology of opioids", q: 1 },
+                { name: "Pharmacotherapy in epilepsy", q: 1 },
+                { name: "Pharmacotherapy of Parkinson's disease", q: 1 }
+            ]},
+            { subject: "MICROBIOLOGY", topics: [
+                { name: "Tetanus", q: 1 },
+                { name: "Poliomyelitis", q: 1 },
+                { name: "Slow virus infections and prion diseases", q: 1 },
+                { name: "Rabies", q: 1 }
+            ]},
+            { subject: "PUBLIC HEALTH", topics: [
+                { name: "Epidemiology and prevention of occupational neurological disorders", q: 1 },
+                { name: "Epidemiology and control of dementias", q: 1 },
+                { name: "Epidemiology of neurological diseases", q: 1 }
+            ]},
+            { subject: "FAMILY MEDICINE", topics: [
+                { name: "Headache in primary care", q: 1 },
+                { name: "Adult patient with paresthesia, arthralgia and lethargia", q: 1 }
+            ]},
+            { subject: "HISTOLOGY AND EMBRYOLOGY", topics: [
+                { name: "Cerebrum, cerebellum and spinal cord", q: 1 },
+                { name: "Review: Development of the nervous system", q: 1 }
+            ]},
+            { subject: "MULTIDISCIPLINARY LECTURE", topics: [
+                { name: "Migraine", q: 2 }
+            ]},
+            { subject: "NEUROSURGERY", topics: [
+                { name: "Head trauma and increased intracranial pressure", q: 1 },
+                { name: "Spinal trauma and degenerative diseases", q: 1 }
+            ]},
+            { subject: "PEDIATRICS", topics: [
+                { name: "Infectious diseases of the nervous system", q: 1 },
+                { name: "Introduction to pediatric neurology: From symptoms to signs", q: 1 }
+            ]},
+            { subject: "ANESTHESIOLOGY", topics: [
+                { name: "Management of pain", q: 1 }
+            ]},
+            { subject: "BIOPHYSICS", topics: [
+                { name: "Principles of CT and MRI", q: 1 }
+            ]},
+            { subject: "GENETICS", topics: [
+                { name: "Genetic basis of neurological diseases", q: 1 }
+            ]},
+            { subject: "INFECTIOUS DISEASES", topics: [
+                { name: "Bacterial and aseptic meningitis", q: 1 }
+            ]},
+            { subject: "PHYSICAL THERAPY AND REHABILITATION", topics: [
+                { name: "Rehabilitation of neurological disorders", q: 1 }
+            ]},
+            { subject: "RADIOLOGY", topics: [
+                { name: "Introduction to neuroradiology", q: 1 }
+            ]}
+        ];
+
+        const committeesList = [
+            { id: "Y3C1", code: "Y3C1", name: "Cardiovascular System and Related Disorders", examDate: "2026-10-14T10:00:00", dateLabel: "14 Ekim 2026", subjects: [] },
+            { id: "Y3C2", code: "Y3C2", name: "Gastrointestinal System, Metabolism and Related Disorders", examDate: "2026-12-17T10:00:00", dateLabel: "17 Aralık 2026", subjects: y3c2Subjects },
+            { id: "Y3C3", code: "Y3C3", name: "Nervous System and Related Disorders", examDate: "2027-02-12T10:00:00", dateLabel: "12 Şubat 2027", subjects: y3c3Subjects },
+            { id: "Y3C4", code: "Y3C4", name: "Growth, Development, Mental Health and Related Disorders", examDate: "2027-04-02T10:00:00", dateLabel: "2 Nisan 2027", subjects: [] },
+            { id: "Y3C5", code: "Y3C5", name: "Urinary and Reproductive System and Related Disorders", examDate: "2027-05-27T10:00:00", dateLabel: "27 Mayıs 2027", subjects: [] }
+        ];
+
+        let studyData = JSON.parse(localStorage.getItem('mutfTakipData')) || {};
+        if (!studyData.calendarPlans) studyData.calendarPlans = {}; 
+        if (!studyData.customCurriculum) studyData.customCurriculum = {};
+
+        let activeCommittee = committeesList[2]; // Y3C3
+        
+        let tDate = new Date();
+        let calYear = tDate.getFullYear();
+        let calMonth = tDate.getMonth();
+
+        function cloneSubjectsWithIds(comm) {
+            const cloned = JSON.parse(JSON.stringify(comm.subjects));
+            cloned.forEach((sub, sIdx) => {
+                sub.id = `${comm.id}-subject-${sIdx}`;
+                sub.topics.forEach((top, tIdx) => {
+                    top.id = `${comm.id}-${sIdx}-${tIdx}`;
+                });
+            });
+            return cloned;
+        }
+
+        function getSubjects() {
+            if (!activeCommittee) return [];
+            const saved = studyData.customCurriculum[activeCommittee.id];
+            if (!saved || (saved.length === 0 && activeCommittee.subjects.length > 0)) {
+                studyData.customCurriculum[activeCommittee.id] = cloneSubjectsWithIds(activeCommittee);
+                saveData();
+            }
+            return studyData.customCurriculum[activeCommittee.id];
+        }
+
+        window.renderCommittees = function() {
+            const grid = document.getElementById('committees-grid');
+            grid.innerHTML = '';
+
+            committeesList.forEach(comm => {
+                const savedSub = studyData.customCurriculum[comm.id];
+                const tempSubjects = (savedSub && savedSub.length > 0) ? savedSub : (comm.subjects || []);
+                const totalTopics = tempSubjects.reduce((acc, s) => acc + (s.topics ? s.topics.length : 0), 0);
+                const totalQuestions = tempSubjects.reduce((acc, s) => acc + (s.topics ? s.topics.reduce((sum, t) => sum + (t.q || 0), 0) : 0), 0);
+                
+                const badgeText = totalTopics > 0 ? `${tempSubjects.length} Ders • ${totalQuestions} Soru` : `Ders listesi eklenmedi`;
+                const badgeColor = totalTopics > 0 ? `bg-emerald-100 text-emerald-800` : `bg-slate-100 text-slate-500`;
+
+                grid.innerHTML += `
+                <div onclick="openCommittee('${comm.id}')" class="bg-white rounded-2xl p-6 border-2 border-slate-200 hover:border-sky-500 shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col justify-between group">
+                    <div>
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="px-3 py-1 bg-sky-100 text-sky-700 font-black text-xs rounded-lg tracking-wider">${comm.code}</span>
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${badgeColor}">${badgeText}</span>
+                        </div>
+                        <h4 class="text-lg font-extrabold text-slate-800 group-hover:text-sky-600 transition-colors leading-snug mb-2">${comm.code}-${comm.name}</h4>
+                        <div class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 bg-slate-50 px-2.5 py-1 rounded-md border border-slate-100">
+                            <svg class="w-3.5 h-3.5 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            Sınav: ${comm.dateLabel}
+                        </div>
+                    </div>
+                    <div class="mt-5 pt-3 border-t border-slate-100 flex justify-between items-center text-xs font-bold text-slate-400 group-hover:text-sky-500">
+                        <span>Komite Anasayfasına Git</span>
+                        <span class="text-base transform group-hover:translate-x-1 transition-transform">→</span>
+                    </div>
+                </div>
+                `;
+            });
+        }
+
+        window.openCommittee = function(commId) {
+            const found = committeesList.find(c => c.id === commId);
+            if (!found) return;
+            activeCommittee = found;
+
+            document.getElementById('main-home-view').classList.add('hidden-view');
+            document.getElementById('committee-view').classList.remove('hidden-view');
+            document.getElementById('back-home-btn').classList.remove('hidden-view');
+
+            document.getElementById('comm-code-badge').innerText = activeCommittee.code;
+            document.getElementById('comm-title').innerText = `${activeCommittee.code}-${activeCommittee.name}`;
+            document.getElementById('comm-exam-date-label').innerText = activeCommittee.dateLabel;
+
+            isEditMode = false;
+            const editBtn = document.getElementById('edit-mode-btn');
+            if (editBtn) {
+                editBtn.innerText = '✏️ Müfredatı Düzenle';
+                editBtn.className = 'flex-1 sm:flex-none px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-bold shadow-sm text-center transition-colors hover:bg-emerald-500';
+            }
+
+            switchTab('dashboard');
+            renderLessons();
+            calculateStats();
+            updateCountdown();
+            window.scrollTo(0, 0);
+        }
+
+        window.goMainHome = function() {
+            document.getElementById('committee-view').classList.add('hidden-view');
+            document.getElementById('back-home-btn').classList.add('hidden-view');
+            document.getElementById('main-home-view').classList.remove('hidden-view');
+            renderCommittees();
+            window.scrollTo(0, 0);
+        }
+
+        function updateCountdown() {
+            const examDate = new Date(activeCommittee.examDate).getTime();
+            const now = new Date().getTime();
+            const distance = examDate - now;
+
+            if (distance < 0 || isNaN(distance)) {
+                document.getElementById("cd-days").innerText = "00";
+                document.getElementById("cd-hours").innerText = "00";
+                document.getElementById("cd-mins").innerText = "00";
+                document.getElementById("cd-secs").innerText = "00";
+                return;
+            }
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+            
+            document.getElementById("cd-days").innerText = String(days).padStart(2, '0');
+            document.getElementById("cd-hours").innerText = String(hours).padStart(2, '0');
+            document.getElementById("cd-mins").innerText = String(minutes).padStart(2, '0');
+            document.getElementById("cd-secs").innerText = String(seconds).padStart(2, '0');
+        }
+        setInterval(updateCountdown, 1000);
+
+        function switchTab(tabId) {
+            document.getElementById('dashboard-view').classList.add('hidden-view');
+            document.getElementById('lessons-view').classList.add('hidden-view');
+            document.getElementById('calendar-view').classList.add('hidden-view');
+            document.getElementById('tab-dashboard').classList.remove('active');
+            document.getElementById('tab-lessons').classList.remove('active');
+            document.getElementById('tab-calendar').classList.remove('active');
+            
+            document.getElementById(tabId + '-view').classList.remove('hidden-view');
+            document.getElementById('tab-' + tabId).classList.add('active');
+            
+            if(tabId === 'dashboard') calculateStats();
+            if(tabId === 'calendar') renderCalendar();
+        }
+
+        window.toggleEditMode = function() {
+            isEditMode = !isEditMode;
+            const btn = document.getElementById('edit-mode-btn');
+            if(btn) {
+                btn.innerText = isEditMode ? '✅ Düzenlemeyi Bitir' : '✏️ Müfredatı Düzenle';
+                btn.className = isEditMode 
+                    ? 'flex-1 sm:flex-none px-4 py-2 bg-yellow-500 text-white rounded-lg text-sm font-bold shadow-sm text-center transition-colors hover:bg-yellow-600' 
+                    : 'flex-1 sm:flex-none px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-bold shadow-sm text-center transition-colors hover:bg-emerald-500';
+            }
+            renderLessons();
+        }
+
+        window.updateSubjectName = function(sIdx, val) {
+            getSubjects()[sIdx].subject = val;
+            saveData();
+        }
+        
+        window.updateTopicField = function(sIdx, tIdx, field, val) {
+            if(field === 'q') val = parseInt(val) || 1;
+            getSubjects()[sIdx].topics[tIdx][field] = val;
+            saveData();
+            calculateStats();
+        }
+
+        window.deleteTopic = function(sIdx, tIdx) {
+            if(!confirm("Bu konuyu silmek istediğinize emin misiniz?")) return;
+            getSubjects()[sIdx].topics.splice(tIdx, 1);
+            saveData();
+            renderLessons();
+            calculateStats();
+        }
+
+        window.addTopic = function(sIdx) {
+            let name = prompt("Yeni konu adını girin:");
+            if(!name) return;
+            let q = parseInt(prompt("Çıkacak Soru Sayısı (Ağırlık):", "1")) || 1;
+            getSubjects()[sIdx].topics.push({
+                id: 't-' + Date.now() + Math.floor(Math.random()*1000),
+                name: name,
+                q: q
+            });
+            saveData();
+            renderLessons();
+            calculateStats();
+        }
+
+        window.deleteSubject = function(sIdx) {
+            if(!confirm("Bu dersi ve içindeki TÜM konuları silmek istediğinize emin misiniz?")) return;
+            getSubjects().splice(sIdx, 1);
+            saveData();
+            renderLessons();
+            calculateStats();
+        }
+
+        window.addSubject = function() {
+            let name = prompt("Yeni dersin adını girin (Örn: PEDIATRICS):");
+            if(!name) return;
+            getSubjects().push({
+                id: 'sub-' + Date.now(),
+                subject: name.toUpperCase(),
+                topics: []
+            });
+            saveData();
+            renderLessons();
+            calculateStats();
+        }
+
+        window.resetCurriculum = function() {
+            if(!confirm("DİKKAT: Orijinal listeye döndüğünüzde kendi eklediğiniz tüm özel dersler ve konular KALICI OLARAK SİLİNECEKTİR. Emin misiniz?")) return;
+            studyData.customCurriculum[activeCommittee.id] = cloneSubjectsWithIds(activeCommittee);
+            saveData();
+            renderLessons();
+            calculateStats();
+            alert("Müfredat orijinal ayarlarına döndürüldü.");
+        }
+
+        function renderLessons() {
+            const container = document.getElementById('subjects-container');
+            container.innerHTML = '';
+            
+            const subjects = getSubjects();
+
+            if (!subjects || subjects.length === 0) {
+                container.innerHTML = `
+                <div class="bg-white rounded-2xl p-8 text-center border border-slate-200">
+                    <p class="text-base font-bold text-slate-600 mb-1">Bu komitede henüz kayıtlı bir ders bulunmuyor.</p>
+                    <p class="text-xs text-slate-400 mb-4">Yukarıdaki 'Müfredatı Düzenle' butonuna basarak kendi müfredatınızı oluşturabilirsiniz.</p>
+                </div>`;
+            }
+
+            subjects.forEach((sub, sIndex) => {
+                const totalSubjectQuestions = sub.topics.reduce((sum, topic) => sum + (topic.q || 0), 0);
+                const subId = sub.id;
+                
+                if(!studyData[subId]) studyData[subId] = { d: '', y: '', b: '' };
+                const sData = studyData[subId];
+
+                if (isEditMode) {
+                    let html = `
+                    <div class="bg-yellow-50 rounded-2xl shadow-sm border border-yellow-300 overflow-hidden mb-4 transition-all">
+                        <div class="px-5 py-4 flex justify-between items-center gap-3 border-b border-yellow-200">
+                            <input type="text" class="flex-1 bg-white border border-yellow-300 p-2.5 rounded-xl font-black text-slate-800 outline-none focus:ring-2 focus:ring-yellow-500" value="${escapeAttr(sub.subject)}" onchange="updateSubjectName(${sIndex}, this.value)">
+                            <button onclick="deleteSubject(${sIndex})" class="bg-red-50 text-red-600 font-bold px-4 py-2.5 rounded-xl border border-red-200 text-xs hover:bg-red-100 transition-colors shadow-sm">Dersi Sil</button>
+                        </div>
+                        <div class="p-4 space-y-2.5 bg-white">
+                    `;
+                    
+                    sub.topics.forEach((topic, tIndex) => {
+                        html += `
+                        <div class="flex flex-col sm:flex-row gap-2 items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                            <input type="text" class="w-full sm:flex-1 p-2.5 border border-slate-300 rounded-lg text-sm font-bold text-slate-700 outline-none focus:ring-2 focus:ring-yellow-500" value="${escapeAttr(topic.name)}" onchange="updateTopicField(${sIndex}, ${tIndex}, 'name', this.value)">
+                            
+                            <div class="flex w-full sm:w-auto justify-between gap-2">
+                                <div class="flex items-center gap-1.5 bg-white px-2 py-1 rounded-lg border border-slate-300 flex-1 sm:flex-none justify-center">
+                                    <span class="text-xs font-bold text-slate-500">Soru:</span>
+                                    <input type="number" class="w-12 sm:w-14 p-1 text-sm text-center font-black outline-none text-slate-700" value="${topic.q}" onchange="updateTopicField(${sIndex}, ${tIndex}, 'q', this.value)">
+                                </div>
+                                <button onclick="deleteTopic(${sIndex}, ${tIndex})" class="text-red-500 bg-white px-3 py-2 rounded-lg border border-red-200 hover:bg-red-50 transition-colors shadow-sm font-bold">🗑️ Sil</button>
+                            </div>
+                        </div>`;
+                    });
+                    
+                    html += `
+                            <button onclick="addTopic(${sIndex})" class="w-full mt-2 py-3.5 bg-yellow-100 text-yellow-800 font-black rounded-xl border border-yellow-300 text-sm hover:bg-yellow-200 transition-colors shadow-sm">+ YENİ KONU / SLAYT EKLE</button>
+                        </div>
+                    </div>`;
+                    container.innerHTML += html;
+                } else {
+                    let subMaxScore = 0;
+                    let subCurrentScore = 0;
+                    sub.topics.forEach((topic) => {
+                        const id = topic.id;
+                        const d = studyData[id] || { checks: [false,false,false,false,false] };
+                        const checkCount = d.checks.filter(Boolean).length;
+                        subMaxScore += (topic.q * 5);
+                        subCurrentScore += (topic.q * checkCount);
+                    });
+                    const subPercentage = subMaxScore > 0 ? (subCurrentScore / subMaxScore) * 100 : 0;
+                    
+                    const alpha = subPercentage / 100;
+                    const r = Math.round(248 + (4 - 248) * alpha);
+                    const g = Math.round(250 + (120 - 250) * alpha);
+                    const b = Math.round(252 + (87 - 252) * alpha);
+                    const headerBgColor = `rgb(${r}, ${g}, ${b})`;
+                    
+                    const isDark = alpha > 0.5;
+                    const headerTextColor = isDark ? '#ffffff' : '#1e293b'; 
+                    const headerBorderColor = alpha === 0 ? '#e2e8f0' : `rgb(${Math.max(0, r-30)}, ${Math.max(0, g-30)}, ${Math.max(0, b-30)})`;
+                    
+                    const badgeBgColor = isDark ? '#ffffff' : 'rgba(4, 120, 87, 0.15)';
+                    const badgeTextColor = '#047857';
+                    const iconColor = isDark ? '#ffffff' : '#94a3b8';
+                    const subLabelBg = isDark ? 'rgba(255,255,255,0.2)' : '#e0e7ff';
+                    const subLabelText = isDark ? '#ffffff' : '#4338ca';
+
+                    let html = `
+                    <div class="bg-white rounded-2xl shadow-sm overflow-hidden mb-4 transition-all" style="border: 1px solid ${headerBorderColor};">
+                        <div style="background-color: ${headerBgColor}; color: ${headerTextColor}; border-bottom: 1px solid ${headerBorderColor};" class="px-5 py-4 font-bold cursor-pointer flex justify-between items-center transition-colors" onclick="toggleSubject(${sIndex})">
+                            <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
+                                <span class="text-base">${sub.subject}</span>
+                                <span class="text-xs px-2 py-0.5 rounded-full font-bold w-max transition-colors" style="background-color: ${subLabelBg}; color: ${subLabelText};">${sub.topics.length} Konu, ${totalSubjectQuestions} Soru</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="text-xs font-black px-3 py-1 rounded-lg shadow-2xs transition-colors" style="background-color: ${badgeBgColor}; color: ${badgeTextColor};">İlerleme: %${subPercentage.toFixed(0)}</span>
+                                <span id="icon-${sIndex}" class="text-lg transition-transform duration-200" style="color: ${iconColor};">▼</span>
+                            </div>
+                        </div>
+                        
+                        <div id="content-${sIndex}" class="hidden-view">
+                            <div class="bg-blue-50/50 px-5 py-3 border-b border-blue-100 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+                                <span class="text-sm font-bold text-blue-800 uppercase tracking-wide">Çıkmış Soru İstatistiği:</span>
+                                <div class="flex gap-4">
+                                    <label class="flex items-center gap-2 text-xs font-bold text-green-700">DOĞRU: <input type="number" value="${sData.d}" onchange="updateSubData('${subId}', 'd', this.value)" class="w-16 p-1.5 rounded-lg border border-blue-200 outline-none text-center focus:ring-2 focus:ring-green-500 bg-white shadow-sm"></label>
+                                    <label class="flex items-center gap-2 text-xs font-bold text-red-700">YANLIŞ: <input type="number" value="${sData.y}" onchange="updateSubData('${subId}', 'y', this.value)" class="w-16 p-1.5 rounded-lg border border-blue-200 outline-none text-center focus:ring-2 focus:ring-red-500 bg-white shadow-sm"></label>
+                                    <label class="flex items-center gap-2 text-xs font-bold text-slate-700">BOŞ: <input type="number" value="${sData.b}" onchange="updateSubData('${subId}', 'b', this.value)" class="w-16 p-1.5 rounded-lg border border-blue-200 outline-none text-center focus:ring-2 focus:ring-slate-500 bg-white shadow-sm"></label>
+                                </div>
+                            </div>
+                    `;
+
+                    sub.topics.forEach((topic) => {
+                        const id = topic.id;
+                        
+                        if (!studyData[id]) studyData[id] = { checks: [false,false,false,false,false], time: 0, note: '', noteHistory: [] };
+                        if (!studyData[id].checkDates) studyData[id].checkDates = [];
+                        if (!studyData[id].noteHistory) studyData[id].noteHistory = [];
+                        if (!studyData[id].dailyLogs) studyData[id].dailyLogs = {};
+                        
+                        const d = studyData[id];
+                        const lastNoteInfo = d.noteHistory.length > 0 ? d.noteHistory[d.noteHistory.length - 1].date : (d.noteDate || '');
+                        const safeSub = escapeJs(sub.subject);
+                        const safeTop = escapeJs(topic.name);
+
+                        html += `
+                        <div class="p-5 border-b border-slate-100 bg-white transition-colors">
+                            <div class="flex justify-between items-start mb-4 gap-4">
+                                <p class="font-bold text-slate-800 flex-1 leading-snug">${topic.name}</p>
+                                <span class="text-xs bg-slate-800 text-white px-3 py-1 rounded-lg font-black whitespace-nowrap shadow-sm">${topic.q} Soru</span>
+                            </div>
+                            
+                            <div class="flex flex-wrap gap-2.5 mb-5">
+                                ${[1,2,3,4,5].map(num => `
+                                    <label class="repeat-label flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl border shadow-sm transition-colors select-none cursor-pointer">
+                                        <input type="checkbox" onchange="onRepeatChange('${id}', ${num-1}, this.checked, '${safeSub}', '${safeTop}', ${sIndex})" ${d.checks[num-1] ? 'checked' : ''}>
+                                        ${num}. Tekrar
+                                    </label>
+                                `).join('')}
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm bg-slate-50 p-3 rounded-xl border border-slate-200">
+                                <div class="md:col-span-1">
+                                    <label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">Çalışma Süresi (Dk)</label>
+                                    <input type="number" placeholder="Süre ekle..." id="time-input-${id}" onchange="updateStudyTime('${id}', '${safeSub}', '${safeTop}', this.value)" class="w-full border border-slate-200 rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-[#047857] transition-all bg-white shadow-sm font-semibold text-slate-700">
+                                    <div class="text-[10px] text-slate-500 mt-1 font-bold">Toplam: <span id="total-time-label-${id}">${d.time || 0}</span> dk</div>
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">Önemli Notlar</label>
+                                    <input type="text" placeholder="Kilit notların..." value="${escapeAttr(d.note || '')}" onchange="updateNote('${id}', '${safeSub}', '${safeTop}', this.value)" class="w-full border border-slate-200 rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-[#047857] transition-all bg-white shadow-sm font-medium text-slate-700">
+                                    <div class="mt-1.5">
+                                        <span id="note-date-${id}" onclick="openNoteModal('${id}', '${safeTop}')" class="text-[11px] text-sky-600 hover:text-sky-800 font-bold tracking-wide cursor-pointer underline underline-offset-2 decoration-sky-300">
+                                            ${lastNoteInfo ? 'Son Not Tarihi: ' + lastNoteInfo : ''}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        `;
+                    });
+                    html += `</div></div>`;
+                    container.innerHTML += html;
+                }
+            });
+
+            if (isEditMode) {
+                container.innerHTML += `
+                <div class="flex flex-col sm:flex-row gap-3 mt-6 pt-4 border-t border-slate-200">
+                    <button onclick="addSubject()" class="flex-1 bg-yellow-400 text-yellow-900 font-black py-3.5 rounded-2xl shadow-sm hover:bg-yellow-500 transition-colors uppercase tracking-wider text-sm">+ Yeni Bir Ders Ekle</button>
+                    <button onclick="resetCurriculum()" class="bg-red-50 text-red-600 border border-red-200 font-bold px-6 py-3.5 rounded-2xl hover:bg-red-100 transition-colors text-sm shadow-sm">Orijinal Listeye Dön</button>
+                </div>`;
+            }
+
+            saveData();
+        }
+
+        window.toggleSubject = function(index) {
+            const content = document.getElementById(`content-${index}`);
+            const icon = document.getElementById(`icon-${index}`);
+            if(content.classList.contains('hidden-view')) {
+                content.classList.remove('hidden-view');
+                icon.style.transform = 'rotate(180deg)';
+            } else {
+                content.classList.add('hidden-view');
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        window.updateStudyTime = function(id, subjectName, topicName, addedVal) {
+            const addedMinutes = Number(addedVal);
+            if (isNaN(addedMinutes) || addedMinutes <= 0) return;
+
+            if (!studyData[id]) studyData[id] = { checks: [false,false,false,false,false], time: 0, note: '', dailyLogs: {} };
+            if (!studyData[id].dailyLogs) studyData[id].dailyLogs = {};
+
+            const currentTotal = Number(studyData[id].time) || 0;
+            const newTotal = currentTotal + addedMinutes;
+            studyData[id].time = newTotal;
+
+            document.getElementById(`time-input-${id}`).value = '';
+            document.getElementById(`total-time-label-${id}`).innerText = newTotal;
+
+            const todayKey = getTodayKey();
+            if (!studyData[id].dailyLogs[todayKey]) {
+                studyData[id].dailyLogs[todayKey] = { time: 0, works: [] };
+            }
+            studyData[id].dailyLogs[todayKey].time += addedMinutes;
+            studyData[id].dailyLogs[todayKey].works.push({ text: `${topicName} konusuna ${addedMinutes} dakika çalışıldı.` });
+
+            saveData();
+            calculateStats();
+        }
+
+        window.onRepeatChange = function(id, index, value, subjectName, topicName, sIndex) {
+            if (!studyData[id].checkDates) studyData[id].checkDates = [];
+            if (!studyData[id].dailyLogs) studyData[id].dailyLogs = {};
+
+            const todayKey = getTodayKey();
+            if(!studyData[id].dailyLogs[todayKey]) {
+                studyData[id].dailyLogs[todayKey] = { time: 0, works: [] };
+            }
+
+            studyData[id].checks[index] = value;
+            if(value) {
+                studyData[id].checkDates[index] = Date.now();
+                studyData[id].dailyLogs[todayKey].works.push({ text: `${topicName} konusunun ${index + 1}. tekrarı yapıldı.` });
+            }
+            
+            if (studyData.calendarPlans) {
+                for (let dKey in studyData.calendarPlans) {
+                    studyData.calendarPlans[dKey].forEach(p => {
+                        if (p.type === 'slide' && p.topicId === id && p.repIndex === index) {
+                            p.completed = value;
+                        }
+                    });
+                }
+            }
+
+            saveData();
+            calculateStats();
+            
+            if (sIndex > -1) {
+                renderLessons();
+                const content = document.getElementById(`content-${sIndex}`);
+                const icon = document.getElementById(`icon-${sIndex}`);
+                if(content) {
+                    content.classList.remove('hidden-view');
+                    icon.style.transform = 'rotate(180deg)';
+                }
+            }
+        }
+
+        window.updateNote = function(id, subjectName, topicName, noteVal) {
+            if (!studyData[id]) studyData[id] = { checks: [false,false,false,false,false], time: 0, note: '', noteHistory: [], dailyLogs: {} };
+            if (!studyData[id].noteHistory) studyData[id].noteHistory = [];
+
+            studyData[id].note = noteVal;
+            if (noteVal.trim() !== '') {
+                const now = new Date();
+                const dateString = now.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute:'2-digit' });
+                
+                studyData[id].noteHistory.push({ text: noteVal, date: dateString });
+                studyData[id].noteDate = dateString;
+                
+                document.getElementById('note-date-' + id).innerText = 'Son Not Tarihi: ' + dateString;
+            }
+            saveData();
+        }
+
+        window.changeMonth = function(direction) {
+            calMonth += direction;
+            if (calMonth > 11) {
+                calMonth = 0;
+                calYear++;
+            } else if (calMonth < 0) {
+                calMonth = 11;
+                calYear--;
+            }
+            renderCalendar();
+        }
+
+        window.renderCalendar = function() {
+            const monthNames = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+            document.getElementById('cal-month-year').innerText = `${monthNames[calMonth]} ${calYear}`;
+
+            const grid = document.getElementById('cal-days-grid');
+            grid.innerHTML = ''; 
+
+            const firstDay = new Date(calYear, calMonth, 1);
+            let startDay = firstDay.getDay(); 
+            startDay = startDay === 0 ? 6 : startDay - 1; 
+
+            const totalDays = new Date(calYear, calMonth + 1, 0).getDate();
+            const totalCellsNeeded = startDay + totalDays;
+            const rowsNeeded = Math.ceil(totalCellsNeeded / 7);
+            const totalCellsToRender = rowsNeeded * 7;
+
+            const subjects = getSubjects();
+            const todayKey = getTodayKey();
+
+            if (!studyData.calendarPlans) studyData.calendarPlans = {};
+
+            for (let i = 0; i < totalCellsToRender; i++) {
+                if (i < startDay || i >= startDay + totalDays) {
+                    const emptyCell = document.createElement('div');
+                    emptyCell.className = "h-24 sm:h-32 bg-slate-50/50 rounded-2xl border border-transparent";
+                    grid.appendChild(emptyCell);
+                } else {
+                    const day = i - startDay + 1;
+                    const dateKey = getSafeDateKey(calYear, calMonth, day);
+
+                    let dayTotalMinutes = 0;
+                    let hasWorks = false;
+
+                    subjects.forEach((sub) => {
+                        sub.topics.forEach((topic) => {
+                            const id = topic.id;
+                            const item = studyData[id];
+                            if (item && item.dailyLogs && item.dailyLogs[dateKey]) {
+                                dayTotalMinutes += Number(item.dailyLogs[dateKey].time) || 0;
+                                if (item.dailyLogs[dateKey].works && item.dailyLogs[dateKey].works.length > 0) hasWorks = true;
+                            }
+                        });
+                    });
+
+                    let plans = (studyData.calendarPlans[dateKey] || []).filter(p => !p.isAuto || p.isAuto === activeCommittee.id);
+                    
+                    plans.forEach(pt => {
+                        if (pt.type === 'slide') {
+                            const d = studyData[pt.topicId];
+                            if(d && d.checks) pt.completed = d.checks[pt.repIndex];
+                        }
+                    });
+
+                    const hasActivity = dayTotalMinutes > 0 || hasWorks || plans.length > 0;
+                    
+                    const bgClass = hasActivity ? 'bg-sky-50 border-sky-300 shadow-sm' : 'bg-white border-slate-100 hover:border-slate-300';
+                    const hours = Math.floor(dayTotalMinutes / 60);
+                    const mins = dayTotalMinutes % 60;
+                    const timeText = hours > 0 ? `${hours}s ${mins}d` : (mins > 0 ? `${mins} dk` : '');
+
+                    const cell = document.createElement('div');
+                    cell.className = `h-24 sm:h-32 ${bgClass} border rounded-2xl p-1.5 sm:p-2 cursor-pointer transition-all flex flex-col select-none relative overflow-hidden group`;
+                    cell.onclick = () => selectCalendarDay(dateKey, `${day} ${monthNames[calMonth]} ${calYear}`);
+                    
+                    let cellHtml = `<span class="text-[10px] sm:text-xs font-black text-slate-700">${day}</span>`;
+                    
+                    if (hasActivity) {
+                        cellHtml += `<div class="space-y-0.5 sm:space-y-1 mt-1 flex-1 overflow-hidden">`;
+                        if (timeText) cellHtml += `<div class="text-[9px] sm:text-[10px] bg-sky-600 text-white font-black px-1 py-0.5 rounded text-center shadow-xs truncate">${timeText}</div>`;
+                        if (hasWorks) cellHtml += `<div class="text-[8px] sm:text-[9px] text-sky-800 font-bold text-center bg-sky-100/80 rounded px-1 truncate">Çalışıldı</div>`;
+                        
+                        const displayPlans = plans.slice(0, 3);
+                        displayPlans.forEach(pt => {
+                            if (pt.completed) {
+                                cellHtml += `<div class="text-[8px] sm:text-[9px] text-[#047857] font-bold text-center bg-emerald-100/80 rounded px-1 truncate line-through opacity-80">${pt.text}</div>`;
+                            } else if (dateKey < todayKey) {
+                                cellHtml += `<div class="text-[8px] sm:text-[9px] text-red-800 font-bold text-center bg-red-100/80 rounded px-1 truncate">${pt.text}</div>`;
+                            } else {
+                                cellHtml += `<div class="text-[8px] sm:text-[9px] text-slate-700 font-bold text-center bg-slate-100 rounded px-1 border border-slate-200 truncate">${pt.text}</div>`;
+                            }
+                        });
+                        
+                        if (plans.length > 3) {
+                            cellHtml += `<div class="text-[8px] sm:text-[9px] text-slate-500 font-bold text-center truncate">+${plans.length - 3} görev</div>`;
+                        }
+                        cellHtml += `</div>`;
+                    } else {
+                        cellHtml += `<span class="text-[8px] sm:text-[9px] text-slate-300 text-center font-medium opacity-0 group-hover:opacity-100 mt-auto">Yok</span>`;
+                    }
+                    
+                    cell.innerHTML = cellHtml;
+                    grid.appendChild(cell);
+                }
+            }
+        }
+
+        window.updatePlanTopicSelect = function() {
+            const sIdx = document.getElementById('plan-subject-select').value;
+            const topicSelect = document.getElementById('plan-topic-select');
+            if (sIdx === '') {
+                topicSelect.innerHTML = '<option value="">Önce ders seçin...</option>';
+                topicSelect.disabled = true;
+                return;
+            }
+            const subjects = getSubjects();
+            const topics = subjects[sIdx].topics;
+            let html = '<option value="">Konu/Slayt Seçin...</option>';
+            topics.forEach((t) => {
+                html += `<option value="${t.id}">${t.name}</option>`;
+            });
+            topicSelect.innerHTML = html;
+            topicSelect.disabled = false;
+        }
+
+        window.selectCalendarDay = function(dateKey, formattedDate) {
+            document.getElementById('cal-selected-date-title').innerText = `${formattedDate} - Çalışma ve Planlar`;
+            const detailsContainer = document.getElementById('cal-day-details');
+            
+            const todayKey = getTodayKey();
+            const isPast = dateKey < todayKey;
+            
+            let html = '';
+            
+            let foundAnyWorks = false;
+            let worksHtml = '<div class="space-y-3">';
+            const subjects = getSubjects();
+            
+            subjects.forEach((sub) => {
+                sub.topics.forEach((topic) => {
+                    const id = topic.id;
+                    const item = studyData[id];
+                    if (item && item.dailyLogs && item.dailyLogs[dateKey]) {
+                        const log = item.dailyLogs[dateKey];
+                        if (log.time > 0 || (log.works && log.works.length > 0)) {
+                            foundAnyWorks = true;
+                            worksHtml += `
+                            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 shadow-xs space-y-2">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs font-black text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-100">${sub.subject}</span>
+                                    ${log.time > 0 ? `<span class="text-xs font-black text-sky-600 bg-sky-50 px-2.5 py-1 rounded-lg">${log.time} Dk Eklendi</span>` : ''}
+                                </div>
+                                <div class="space-y-1.5 pt-1">
+                                    ${(log.works||[]).map(w => `<div class="text-xs bg-white text-slate-800 border border-slate-200 px-3 py-2 rounded-xl font-bold shadow-2xs">✓ ${w.text}</div>`).join('')}
+                                </div>
+                            </div>`;
+                        }
+                    }
+                });
+            });
+            worksHtml += '</div>';
+
+            if(foundAnyWorks) {
+                html += `<h5 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-2 mt-2">Geçmiş Çalışmalar</h5>` + worksHtml;
+            }
+
+            if (!studyData.calendarPlans) studyData.calendarPlans = {};
+            const allPlans = studyData.calendarPlans[dateKey] || [];
+            const plans = allPlans.filter(p => !p.isAuto || p.isAuto === activeCommittee.id);
+            
+            plans.forEach(pt => {
+                if (pt.type === 'slide') {
+                    const d = studyData[pt.topicId];
+                    if(d && d.checks) pt.completed = d.checks[pt.repIndex];
+                }
+            });
+
+            let plansHtml = `<div class="space-y-2 ${foundAnyWorks ? 'mt-6' : 'mt-2'}">`;
+            plansHtml += `<h5 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-2">Günlük Plan & Görevler</h5>`;
+            
+            if (plans.length === 0) {
+                plansHtml += `<p class="text-xs text-slate-400 font-medium p-3 bg-slate-50 rounded-xl text-center border border-slate-100">Bu tarihe eklenmiş bir plan yok.</p>`;
+            } else {
+                plans.forEach(pt => {
+                    const ptClass = pt.completed 
+                        ? "bg-emerald-50 border-emerald-300 text-emerald-800" 
+                        : (isPast ? "bg-red-50 border-red-300 text-red-800" : "bg-white border-slate-300 text-slate-800");
+                    
+                    plansHtml += `
+                    <div class="flex items-center justify-between p-3 border rounded-xl shadow-xs transition-colors ${ptClass}">
+                        <label class="flex items-center gap-3 cursor-pointer flex-1 min-w-0">
+                            <input type="checkbox" onchange="togglePlan('${dateKey}', ${pt.id}, '${formattedDate}')" class="w-5 h-5 cursor-pointer flex-shrink-0" style="accent-color: ${pt.completed ? '#047857' : '#94a3b8'};" ${pt.completed ? 'checked' : ''}>
+                            <span class="text-sm font-bold truncate ${pt.completed ? 'line-through opacity-80 text-[#047857]' : ''}">${pt.text}</span>
+                        </label>
+                        <button onclick="deletePlan('${dateKey}', ${pt.id}, '${formattedDate}')" class="text-slate-400 hover:text-red-500 p-1.5 rounded-lg transition-colors flex-shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        </button>
+                    </div>`;
+                });
+            }
+            plansHtml += '</div>';
+
+            let subjectOptions = '<option value="">Ders Seçin...</option>';
+            subjects.forEach((sub, sIdx) => {
+                subjectOptions += `<option value="${sIdx}">${sub.subject}</option>`;
+            });
+
+            plansHtml += `
+            <div class="mt-8 bg-slate-50 border border-slate-200 rounded-2xl p-5 shadow-sm">
+                <h5 class="text-xs font-black text-slate-500 uppercase tracking-widest mb-4">Yeni Plan / Görev Ekle</h5>
+                
+                <div class="space-y-3 mb-5 pb-5 border-b border-slate-200">
+                    <label class="text-[10px] font-black text-[#047857] uppercase tracking-wider bg-emerald-100 px-2 py-1 rounded-md">Ders ve Slayt Seçerek Senkronize Planla</label>
+                    <select id="plan-subject-select" onchange="updatePlanTopicSelect()" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm outline-none focus:ring-2 focus:ring-[#047857] bg-white font-semibold text-slate-700 shadow-sm">
+                        ${subjectOptions}
+                    </select>
+                    <select id="plan-topic-select" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm outline-none focus:ring-2 focus:ring-[#047857] bg-white font-semibold text-slate-700 shadow-sm" disabled>
+                        <option value="">Önce ders seçin...</option>
+                    </select>
+                    <div class="flex gap-2">
+                        <select id="plan-rep-select" class="flex-1 border border-slate-300 rounded-xl p-2.5 text-sm outline-none focus:ring-2 focus:ring-[#047857] bg-white font-semibold text-slate-700 shadow-sm">
+                            <option value="0">1. Tekrar</option>
+                            <option value="1">2. Tekrar</option>
+                            <option value="2">3. Tekrar</option>
+                            <option value="3">4. Tekrar</option>
+                            <option value="4">5. Tekrar</option>
+                        </select>
+                        <button onclick="addSlidePlan('${dateKey}', '${formattedDate}')" class="bg-[#047857] text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm hover:bg-[#065f46] transition-colors">Planla</button>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <label class="text-[10px] font-black text-slate-500 uppercase tracking-wider bg-slate-200 px-2 py-1 rounded-md">Veya Özel Manuel Görev Yaz</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="new-plan-input" onkeypress="if(event.key === 'Enter') addPlan('${dateKey}', '${formattedDate}')" placeholder="Kendi görevini yaz..." class="flex-1 border border-slate-300 rounded-xl p-2.5 text-sm outline-none focus:ring-2 focus:ring-[#047857] bg-white shadow-sm font-semibold text-slate-800 placeholder-slate-400">
+                        <button onclick="addPlan('${dateKey}', '${formattedDate}')" class="bg-slate-800 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm hover:bg-slate-700 transition-colors">Ekle</button>
+                    </div>
+                </div>
+            </div>`;
+
+            html += plansHtml;
+            detailsContainer.innerHTML = html;
+        }
+
+        window.addPlan = function(dateKey, formattedDate) {
+            const input = document.getElementById('new-plan-input');
+            const val = input.value.trim();
+            if (!val) return;
+
+            if (!studyData.calendarPlans[dateKey]) studyData.calendarPlans[dateKey] = [];
+            studyData.calendarPlans[dateKey].push({
+                id: Date.now(),
+                type: 'custom',
+                text: val,
+                completed: false,
+                isAuto: activeCommittee.id 
+            });
+
+            saveData();
+            renderCalendar();
+            selectCalendarDay(dateKey, formattedDate);
+        }
+
+        window.addSlidePlan = function(dateKey, formattedDate) {
+            const sIdx = document.getElementById('plan-subject-select').value;
+            const topicId = document.getElementById('plan-topic-select').value;
+            const rIdx = document.getElementById('plan-rep-select').value;
+
+            if(sIdx === '' || topicId === '') {
+                alert("Lütfen ders ve slayt (konu) seçin.");
+                return;
+            }
+
+            const subjects = getSubjects();
+            const sub = subjects[sIdx];
+            const topic = sub.topics.find(t => t.id === topicId);
+            const planText = `${sub.subject} - ${topic.name} (${Number(rIdx)+1}. Tekrar)`;
+
+            if (!studyData.calendarPlans[dateKey]) studyData.calendarPlans[dateKey] = [];
+            
+            let isCompleted = false;
+            if (studyData[topicId] && studyData[topicId].checks && studyData[topicId].checks[Number(rIdx)]) {
+                isCompleted = true;
+            }
+
+            studyData.calendarPlans[dateKey].push({
+                id: Date.now(),
+                type: 'slide',
+                topicId: topicId,
+                repIndex: Number(rIdx),
+                text: planText,
+                completed: isCompleted,
+                isAuto: activeCommittee.id
+            });
+
+            saveData();
+            renderCalendar();
+            selectCalendarDay(dateKey, formattedDate);
+        }
+
+        window.togglePlan = function(dateKey, taskId, formattedDate) {
+            const plans = studyData.calendarPlans[dateKey];
+            const task = plans.find(p => p.id === taskId);
+            
+            if (task) {
+                task.completed = !task.completed;
+                
+                if (task.type === 'slide') {
+                    if (!studyData[task.topicId]) studyData[task.topicId] = { checks: [false,false,false,false,false], time: 0, note: '', dailyLogs: {} };
+                    studyData[task.topicId].checks[task.repIndex] = task.completed;
+                    
+                    if (task.completed) {
+                        if(!studyData[task.topicId].checkDates) studyData[task.topicId].checkDates = [];
+                        studyData[task.topicId].checkDates[task.repIndex] = Date.now();
+                    } else {
+                        if(studyData[task.topicId].checkDates) studyData[task.topicId].checkDates[task.repIndex] = null;
+                    }
+                    calculateStats(); 
+                }
+
+                saveData();
+                renderCalendar();
+                selectCalendarDay(dateKey, formattedDate);
+            }
+        }
+
+        window.deletePlan = function(dateKey, taskId, formattedDate) {
+            studyData.calendarPlans[dateKey] = studyData.calendarPlans[dateKey].filter(p => p.id !== taskId);
+            saveData();
+            renderCalendar();
+            selectCalendarDay(dateKey, formattedDate);
+        }
+
+        window.openNoteModal = function(id, topicName) {
+            const item = studyData[id];
+            if (!item || !item.noteHistory || item.noteHistory.length === 0) {
+                alert("Bu konu için henüz kayıtlı bir not geçmişi bulunmuyor.");
+                return;
+            }
+
+            document.getElementById('modal-topic-title').innerText = topicName;
+            const listContainer = document.getElementById('modal-notes-list');
+            listContainer.innerHTML = '';
+
+            [...item.noteHistory].reverse().forEach((entry, idx) => {
+                listContainer.innerHTML += `
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 shadow-sm">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <span class="text-xs font-bold text-sky-600 bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-100">${entry.date}</span>
+                        <span class="text-[10px] font-semibold text-slate-400">#${item.noteHistory.length - idx}</span>
+                    </div>
+                    <p class="text-sm font-medium text-slate-800 whitespace-pre-wrap">${entry.text}</p>
+                </div>`;
+            });
+
+            document.getElementById('note-modal').classList.remove('hidden-view');
+        }
+
+        window.closeNoteModal = function() {
+            document.getElementById('note-modal').classList.add('hidden-view');
+        }
+
+        window.updateSubData = function(subId, field, value) {
+            studyData[subId][field] = value;
+            saveData();
+        }
+
+        function saveData() {
+            localStorage.setItem('mutfTakipData', JSON.stringify(studyData));
+        }
+
+        function calculateStats() {
+            let totalTime = 0;
+            let currentScore = 0;
+            let baseTotalWeight = 0; 
+            let weakTopics = [];
+            let repetitionWarnings = [];
+
+            const subjects = getSubjects();
+
+            subjects.forEach((sub) => {
+                sub.topics.forEach((topic) => {
+                    const id = topic.id;
+                    const d = studyData[id] || { checks: [false,false,false,false,false], time: 0 };
+                    
+                    totalTime += Number(d.time) || 0;
+                    
+                    baseTotalWeight += topic.q;
+                    const checkCount = d.checks.filter(Boolean).length;
+                    currentScore += (topic.q * checkCount);
+
+                    if(checkCount === 1 && d.checkDates && d.checkDates[0]) {
+                        const msPassed = Date.now() - d.checkDates[0];
+                        const hoursPassed = msPassed / (1000 * 60 * 60);
+                        const hoursLeft = (3 * 24) - hoursPassed;
+                        
+                        if(hoursLeft > 0) {
+                            const daysLeft = Math.ceil(hoursLeft / 24);
+                            repetitionWarnings.push(`<b>${sub.subject}</b>: ${topic.name} <span class="text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-md ml-1 border border-yellow-200">2. Tekrar için son ${daysLeft} gün</span>`);
+                        } else {
+                            repetitionWarnings.push(`<b>${sub.subject}</b>: ${topic.name} <span class="text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded-md ml-1 border border-red-200">2. Tekrar süresi gecikti!</span>`);
+                        }
+                    } else if (checkCount === 0) {
+                        weakTopics.push(`<b>${sub.subject}</b>: ${topic.name} <span class="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded-md ml-1 border border-slate-200">Hiç bakılmadı</span>`);
+                    }
+                });
+            });
+
+            const hours = Math.floor(totalTime / 60);
+            const minutes = totalTime % 60;
+            let timeHtml = "";
+            
+            if(hours > 0) {
+                timeHtml += `<span class="text-4xl md:text-5xl font-black text-sky-500">${hours}</span><span class="text-sm font-bold text-slate-400 ml-2 mr-6 uppercase tracking-wider">Saat</span>`;
+            }
+            timeHtml += `<span class="text-4xl md:text-5xl font-black text-sky-500">${minutes}</span><span class="text-sm font-bold text-slate-400 ml-2 uppercase tracking-wider">Dk</span>`;
+            
+            document.getElementById('stat-time').innerHTML = timeHtml;
+
+            const progress = baseTotalWeight > 0 ? (currentScore / baseTotalWeight) * 100 : 0;
+            document.getElementById('stat-progress').innerText = `%${progress.toFixed(1)}`;
+
+            const warningsList = document.getElementById('assistant-warnings');
+            warningsList.innerHTML = '';
+
+            if (subjects.length === 0) {
+                warningsList.innerHTML = `<li class="text-slate-400">Bu komiteye henüz ders listesi eklenmediği için analiz yapılamıyor.</li>`;
+                return;
+            }
+            
+            let allWarnings = [...repetitionWarnings, ...weakTopics.sort(() => 0.5 - Math.random())];
+            
+            if(allWarnings.length > 0) {
+                allWarnings.slice(0, 6).forEach(warning => {
+                    warningsList.innerHTML += `<li class="py-2 border-b border-red-100 last:border-0">${warning}</li>`;
+                });
+            } else {
+                warningsList.innerHTML = `<div class="p-3 bg-green-50 rounded-xl text-green-700 font-bold flex items-center gap-2 border border-green-200">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                    Tebrikler! Konular bitmiş veya zamanında tekrar edilmiş.
+                </div>`;
+            }
+        }
+
+        window.exportData = function() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(studyData));
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", "medtakip_yedek.json");
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+        }
+
+        window.importData = function(event) {
+            const file = event.target.files[0];
+            if(!file) return;
+
+            if (!file.name.toLowerCase().endsWith('.json')) {
+                alert("Seçilen dosya bir JSON değil! Lütfen yedek (.json) dosyasını seçin.");
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const fileContent = e.target.result.trim();
+                    studyData = JSON.parse(fileContent);
+                    if (!studyData.calendarPlans) studyData.calendarPlans = {};
+                    if (!studyData.customCurriculum) studyData.customCurriculum = {};
+                    saveData();
+                    renderCommittees();
+                    renderLessons();
+                    calculateStats();
+                    alert("Harika! Veriler başarıyla yüklendi.");
+                } catch (err) { 
+                    alert("Dosya bozuk veya hatalı! Detay: " + err.message); 
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(() => {});
+            });
+        }
+
+        renderCommittees();
+    </script>
+</body>
+</html>
